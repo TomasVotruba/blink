@@ -17,54 +17,56 @@ On PHP 5.3 - 7.1, use [Composer 2.2 LTS](https://getcomposer.org/download/), the
 
 ## Configure
 
-Without a config, blink runs all its non-risky rules. Some of them write PHP 7 syntax, like `??` or `public const`, so pick the rules yourself. Create `blink.json` in the project root. These rules are safe for PHP 5.3+:
+Without a config, blink runs all its non-risky rules. Some of them write PHP 7 syntax, like `??` or `public const`, so pick the rules yourself. Create `blink.toml` in the project root. These rules are safe for PHP 5.3+:
 
-```json
-{
-    "paths": ["src"],
-    "rules": [
-        {"class": "PhpCsFixer\\Fixer\\ClassNotation\\ModifierKeywordsFixer", "config": {"elements": ["method", "property"]}},
-        {"class": "PhpCsFixer\\Fixer\\ArrayNotation\\NoWhitespaceBeforeCommaInArrayFixer"},
-        {"class": "PhpCsFixer\\Fixer\\ArrayNotation\\WhitespaceAfterCommaInArrayFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Basic\\BracesPositionFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Basic\\NoMultipleStatementsPerLineFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Casing\\ConstantCaseFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Casing\\LowercaseKeywordsFixer"},
-        {"class": "PhpCsFixer\\Fixer\\ControlStructure\\ControlStructureBracesFixer"},
-        {"class": "PhpCsFixer\\Fixer\\ControlStructure\\ControlStructureContinuationPositionFixer"},
-        {"class": "PhpCsFixer\\Fixer\\ControlStructure\\ElseifFixer"},
-        {"class": "PhpCsFixer\\Fixer\\FunctionNotation\\FunctionDeclarationFixer"},
-        {"class": "PhpCsFixer\\Fixer\\FunctionNotation\\MethodArgumentSpaceFixer"},
-        {"class": "PhpCsFixer\\Fixer\\LanguageConstruct\\SingleSpaceAroundConstructFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Operator\\BinaryOperatorSpacesFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Whitespace\\IndentationTypeFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Whitespace\\NoTrailingWhitespaceFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Whitespace\\SingleBlankLineAtEofFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Whitespace\\SpacesInsideParenthesesFixer"},
-        {"class": "PhpCsFixer\\Fixer\\Whitespace\\StatementIndentationFixer"}
-    ],
-    "skips": [
-        {"path": "src/legacy"}
-    ]
-}
+```toml
+[ecs]
+paths = ["src"]
+skip = ["src/legacy"]
+
+rules = [
+    'PhpCsFixer\Fixer\ArrayNotation\NoWhitespaceBeforeCommaInArrayFixer',
+    'PhpCsFixer\Fixer\ArrayNotation\WhitespaceAfterCommaInArrayFixer',
+    'PhpCsFixer\Fixer\Basic\BracesPositionFixer',
+    'PhpCsFixer\Fixer\Basic\NoMultipleStatementsPerLineFixer',
+    'PhpCsFixer\Fixer\Casing\ConstantCaseFixer',
+    'PhpCsFixer\Fixer\Casing\LowercaseKeywordsFixer',
+    'PhpCsFixer\Fixer\ControlStructure\ControlStructureBracesFixer',
+    'PhpCsFixer\Fixer\ControlStructure\ControlStructureContinuationPositionFixer',
+    'PhpCsFixer\Fixer\ControlStructure\ElseifFixer',
+    'PhpCsFixer\Fixer\FunctionNotation\FunctionDeclarationFixer',
+    'PhpCsFixer\Fixer\FunctionNotation\MethodArgumentSpaceFixer',
+    'PhpCsFixer\Fixer\LanguageConstruct\SingleSpaceAroundConstructFixer',
+    'PhpCsFixer\Fixer\Operator\BinaryOperatorSpacesFixer',
+    'PhpCsFixer\Fixer\Whitespace\IndentationTypeFixer',
+    'PhpCsFixer\Fixer\Whitespace\NoTrailingWhitespaceFixer',
+    'PhpCsFixer\Fixer\Whitespace\SingleBlankLineAtEofFixer',
+    'PhpCsFixer\Fixer\Whitespace\SpacesInsideParenthesesFixer',
+    'PhpCsFixer\Fixer\Whitespace\StatementIndentationFixer',
+]
+
+# not on constants, "public const" needs PHP 7.1
+[ecs.configured-rules.'PhpCsFixer\Fixer\ClassNotation\ModifierKeywordsFixer']
+elements = ["method", "property"]
 ```
 
-- `paths` and `skips` are relative to the directory you run blink from
+- Keep class names in single quotes, so `\` needs no escaping
 - `vendor/bin/blink list-checkers` lists all rules
-- `config` takes the same options as the rule in ECS, and can be left out
+- `[ecs.configured-rules.'...']` takes the same options as the rule in ECS
+- Add `indent = "\t"` under `[ecs]` if the project uses tabs
 
 ## Run
 
 ```bash
-vendor/bin/blink --ecs-config blink.json        # check
-vendor/bin/blink --ecs-config blink.json --fix  # fix
+vendor/bin/blink        # check
+vendor/bin/blink --fix  # fix
 vendor/bin/blink --help
 ```
 
 With `--fix`, blink runs `php -l` on each fixed file. A file that would not parse on your PHP is left unchanged and reported. It uses `php` on your `PATH`; set `BLINK_PHP` to use another one:
 
 ```bash
-BLINK_PHP=/usr/bin/php5.6 vendor/bin/blink --ecs-config blink.json --fix
+BLINK_PHP=/usr/bin/php5.6 vendor/bin/blink --fix
 ```
 
 ## Update binaries
